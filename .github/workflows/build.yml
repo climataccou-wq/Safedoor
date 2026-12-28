@@ -26,6 +26,14 @@ jobs:
 
       - name: Prepare sources
         run: |
+          if [ ! -d src ]; then
+            zip=$(ls *.zip 2>/dev/null | sort -V | tail -n 1)
+            if [ -z "$zip" ]; then
+              echo "::error::No src folder and no .zip in the repository root. Upload safedoor_v33_neoforge_26.1.2.zip"
+              exit 1
+            fi
+            unzip -q -o "$zip" 'src/*'
+          fi
           rm -rf mdk/src
           cp -r src mdk/src
           sed -i 's/^mod_id=.*/mod_id=safedoor/; s/^mod_name=.*/mod_name=Safe Door/; s/^mod_version=.*/mod_version=2.0/; s/^mod_group_id=.*/mod_group_id=com.example.safedoor/' mdk/gradle.properties
